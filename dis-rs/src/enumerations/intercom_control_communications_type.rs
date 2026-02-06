@@ -1,0 +1,85 @@
+use crate::codec::{Marshal, PduSize, Unmarshal};
+use std::io::{self, Read, Write};
+
+/// Intercom Control-Communications Type [UID 181] (SISO-REF-010 uid 181)
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Hash)]
+#[repr(u8)]
+pub enum IntercomControlCommunicationsType {
+    #[default]
+    Reserved = 0,
+    ConnectionFdx = 1,
+    ConnectionHdxDestinationIsReceiveOnly = 2,
+    ConnectionHdxDestinationIsTransmitOnly = 3,
+    ConnectionHdx = 4,
+}
+
+impl IntercomControlCommunicationsType {
+    pub fn from_u8(value: u8) -> Option<Self> {
+        match value {
+            0 => Some(Self::Reserved),
+            1 => Some(Self::ConnectionFdx),
+            2 => Some(Self::ConnectionHdxDestinationIsReceiveOnly),
+            3 => Some(Self::ConnectionHdxDestinationIsTransmitOnly),
+            4 => Some(Self::ConnectionHdx),
+            _ => None,
+        }
+    }
+
+    pub fn as_u8(self) -> u8 {
+        self as u8
+    }
+
+    pub fn description(self) -> &'static str {
+        match self {
+            Self::Reserved => "Reserved",
+            Self::ConnectionFdx => "Connection FDX",
+            Self::ConnectionHdxDestinationIsReceiveOnly => "Connection HDX - Destination is Receive Only",
+            Self::ConnectionHdxDestinationIsTransmitOnly => "Connection HDX - Destination is Transmit Only",
+            Self::ConnectionHdx => "Connection HDX",
+        }
+    }
+}
+
+
+impl Marshal for IntercomControlCommunicationsType {
+    fn marshal(&self, w: &mut impl Write) -> io::Result<()> {
+        w.write_all(&[self.as_u8()])
+    }
+}
+
+impl Unmarshal for IntercomControlCommunicationsType {
+    fn unmarshal(r: &mut impl Read) -> io::Result<Self> {
+        let mut buf = [0u8; 1];
+        r.read_exact(&mut buf)?;
+        Ok(Self::from_u8(buf[0]).unwrap_or(Self::Reserved))
+    }
+}
+
+impl PduSize for IntercomControlCommunicationsType {
+    fn marshalled_size(&self) -> usize {
+        1
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Cursor;
+
+    #[test]
+    fn round_trip() {
+        let original = IntercomControlCommunicationsType::Reserved;
+        let mut buf = Vec::new();
+        original.marshal(&mut buf).unwrap();
+        assert_eq!(buf, [0]);
+        let decoded = IntercomControlCommunicationsType::unmarshal(&mut Cursor::new(&buf)).unwrap();
+        assert_eq!(original, decoded);
+    }
+
+    #[test]
+    fn unknown_defaults() {
+        let mut buf = Cursor::new(&[255u8]);
+        let decoded = IntercomControlCommunicationsType::unmarshal(&mut buf).unwrap();
+        assert_eq!(decoded, IntercomControlCommunicationsType::Reserved);
+    }
+}

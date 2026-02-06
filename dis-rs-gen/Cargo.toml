@@ -1,0 +1,11 @@
+[package]
+name = "dis-rs-gen"
+version = "0.1.0"
+edition = "2021"
+description = "Code generator for open-dis-rs from XML protocol definitions"
+
+[dependencies]
+calamine = "0.26"
+clap = { version = "4", features = ["derive"] }
+heck = "0.5"
+quick-xml = "0.37"

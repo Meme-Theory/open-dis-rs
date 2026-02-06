@@ -1,0 +1,6 @@
+[workspace]
+members = [
+    "dis-rs",
+    "dis-rs-gen",
+]
+resolver = "2"

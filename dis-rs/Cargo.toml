@@ -1,0 +1,11 @@
+[package]
+name = "dis-rs"
+version = "0.1.0"
+edition = "2021"
+description = "IEEE 1278.1 DIS (Distributed Interactive Simulation) protocol library"
+
+[dependencies]
+thiserror = "2"
+
+[dev-dependencies]
+proptest = "1"
